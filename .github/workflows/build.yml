@@ -11,7 +11,7 @@ on:
         required: true
       dotnet-version:
         type: string
-        default: "10.x"
+        default: "11.x"
         description: ".NET version to target"
 
 jobs:

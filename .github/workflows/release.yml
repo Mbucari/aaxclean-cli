@@ -6,7 +6,7 @@ on:
   push:
     tags:
       - "v*"
-
+  
 jobs:
   prerelease:
     runs-on: ubuntu-slim
@@ -41,7 +41,7 @@ jobs:
         with:
           name: aaxclean-cli v${{ needs.prerelease.outputs.version }}
           body: <Put a body here>
-          token: ${{ secrets.CUSTOM_GITHUB_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
           draft: true
           prerelease: false
           files: |
