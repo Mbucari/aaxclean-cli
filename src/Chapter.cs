@@ -16,7 +16,7 @@ public class Chapter
 
 	[JsonPropertyName("title")]
 	public string Title { get; set; }
-	public Chapter() { }
+	public Chapter() { Title = string.Empty; }
 	public Chapter(string chapter)
 	{
 		if (chapter is null)

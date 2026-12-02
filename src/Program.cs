@@ -52,7 +52,7 @@ internal class Program
 			{
 				GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
 				ConsoleText.WriteLine();
-				var operation = Mp4File.RelocateMoovAsync(aaxConversionOptions.OutputToFile);
+				var operation = Mp4File.RelocateMoovAsync(aaxConversionOptions.OutputToFile ?? throw new InvalidOperationException("OutputToFile is null"));
 				operation.ConversionProgressUpdate += AaxFile_FastStartProgressUpdate;
 				await operation;
 			}
@@ -65,7 +65,6 @@ internal class Program
 				($"  Total time: {duration:mm\\:ss\\.ff}", ConsoleColor.White));
 
 			return 0;
-
 		}
 		catch (Exception ex)
 		{
@@ -79,7 +78,7 @@ internal class Program
 		}
 	}
 
-	private static async Task<int> DoAaxConversionAsync(AaxConversionOptions aaxConversionOptions, AAXClean.ChapterInfo chapters)
+	private static async Task<int> DoAaxConversionAsync(AaxConversionOptions aaxConversionOptions, Mpeg4Lib.ChapterInfo? chapters)
 	{
 		ReWriteColored(($"Opening Aax file...", ConsoleColor.White));
 		using var aaxFile = aaxConversionOptions.GetInputFile();
@@ -101,23 +100,40 @@ internal class Program
 			return -3;
 		}
 
+		if (aaxConversionOptions.EncryptionKid is null && aaxFile is DashFile dash && dash.Tenc is not null)
+		{
+			WriteColoredLine(("File Key ID: ", ConsoleColor.White), (dash.Tenc.DefaultKID.ToString("D"), ConsoleColor.Green));
+		}
+
 		int chNum = 1;
 		var operation
 			= aaxConversionOptions.SplitFileByChapters
-			? aaxFile.ConvertToMultiMp4aAsync(chapters ?? aaxFile.GetChaptersFromMetadata(), cb => cb.OutputFile = aaxConversionOptions.GetOutputStream(chNum++))
+			? aaxFile.ConvertToMultiMp4aAsync(getChapterInfo(), cb => cb.OutputFile = aaxConversionOptions.GetOutputStream(chNum++))
 			: aaxFile.ConvertToMp4aAsync(aaxConversionOptions.GetOutputStream(), chapters);
 
 		operation.ConversionProgressUpdate += AaxFile_ConversionProgressUpdate;
 
 		await operation;
 		return 0;
+
+		Mpeg4Lib.ChapterInfo getChapterInfo()
+		{
+			if (chapters is not null) return chapters;
+			var chInfo = aaxFile.GetChaptersFromMetadata();
+			if (aaxFile.GetChaptersFromMetadata() is { } c2)
+				return c2;
+			Mpeg4Lib.ChapterInfo c3 = new Mpeg4Lib.ChapterInfo();
+			c3.AddChapter("", aaxFile.Duration);
+			return c3;
+		}
 	}
 
-	private static void ListChapters(string prefix, AAXClean.ChapterInfo chInfo)
+	private static void ListChapters(string prefix, Mpeg4Lib.ChapterInfo? chInfo)
 	{
 		if (chInfo is null)
 		{
 			WriteColoredLine(("Error reading chapters from metadata", ConsoleColor.Red));
+			return;
 		}
 
 		int maxLen = chInfo.Max(c => c.Title.Length) + 3;
@@ -144,7 +160,7 @@ internal class Program
 		ConsoleText.WriteLine();
 	}
 
-	private static void AaxFile_ConversionProgressUpdate(object sender, ConversionProgressEventArgs e)
+	private static void AaxFile_ConversionProgressUpdate(object? sender, ConversionProgressEventArgs e)
 	{
 		ReWriteColored
 			(
@@ -155,7 +171,7 @@ internal class Program
 			);
 	}
 
-	private static void AaxFile_FastStartProgressUpdate(object sender, ConversionProgressEventArgs e)
+	private static void AaxFile_FastStartProgressUpdate(object? sender, ConversionProgressEventArgs e)
 	{
 		ReWriteColored
 			(
@@ -166,12 +182,10 @@ internal class Program
 			);
 	}
 
-	private static int lastUpdateLength = 0;
-
 	private static void ReWriteColored(params (string str, ConsoleColor color)[] coloredText)
 	{
 		int textLen = 0;
-		ConsoleText.Write('\r');
+		ConsoleText.Write("\e[G");
 		foreach (var (str, color) in coloredText)
 		{
 			textLen += str.Length;
@@ -179,13 +193,9 @@ internal class Program
 			ConsoleText.Write(str);
 		}
 		Console.ResetColor();
-
-		int endPad = Math.Max(0, lastUpdateLength - textLen);
-		WritePad(' ', endPad);
-
-		lastUpdateLength = textLen - endPad;
+		ConsoleText.Write("\e[K");
 	}
-	private static void WriteColoredLine(params (string str, ConsoleColor color)[] coloredText)
+	public static void WriteColoredLine(params (string str, ConsoleColor color)[] coloredText)
 	{
 		WriteColored(coloredText);
 		ConsoleText.WriteLine();

@@ -11,7 +11,7 @@ internal class ChapterInfo
 	public long BrandOutroDurationMs { get; set; }
 
 	[JsonPropertyName("chapters")]
-	public Chapter[] Chapters { get; set; }
+	public Chapter[]? Chapters { get; set; }
 
 	[JsonPropertyName("is_accurate")]
 	public bool IsAccurate { get; set; }

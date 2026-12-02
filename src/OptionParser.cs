@@ -1,4 +1,5 @@
-﻿using System;
+﻿using AAXClean;
+using System;
 using System.IO;
 
 namespace aaxclean_cli;
@@ -104,8 +105,8 @@ public partial class AaxConversionOptions
 		if (options.AudibleKey == null ^ options.AudibleIV == null)
 			throw new Exception("audible_key and audible_iv must be specified together");
 
-		if (options.EncryptionKid == null ^ options.EncryptionKey == null)
-			throw new Exception("encryption_kid and encryption_key must be specified together");
+		if (options.EncryptionKey is not null && options.EncryptionKid is null)
+			Program.WriteColoredLine(("WARNING: key ID (KID) not supplied.", ConsoleColor.Yellow));
 
 		if (options.UrlUserAgent.Count == 0)
 			options.UrlUserAgent.Add(DefaultUserAgent);
@@ -125,7 +126,7 @@ public partial class AaxConversionOptions
 			
 			        -o, --outfile[optional]... Output file to write the decrypted m4b
 
-					--moov_faststart[optional]... Move the 'moov' atom to the beginning of the
+			        --moov_faststart[optional]... Move the 'moov' atom to the beginning of the
 			                                      file for faster playback start.
 
 			Default is "{DefaultUserAgent}"
@@ -164,8 +165,7 @@ public partial class AaxConversionOptions
 	private static string ParseAndValidateOutputFile(string value)
 	{
 		var fullPath = Path.GetFullPath(value);
-		var dir = Path.GetDirectoryName(fullPath);
-		if (!Directory.Exists(dir))
+		if (Path.GetDirectoryName(fullPath) is string dir && !Directory.Exists(dir))
 			Directory.CreateDirectory(dir);
 		return fullPath;
 	}

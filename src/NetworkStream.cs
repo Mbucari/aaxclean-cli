@@ -41,7 +41,7 @@ internal class NetworkStream : Stream
 
 	public override long Position { get => position; set => throw new NotImplementedException(); }
 
-	private Stream currentStream = null;
+	private Stream currentStream;
 	public override int Read(byte[] buffer, int offset, int count)
 	{
 		while (Position < Length)
@@ -56,8 +56,8 @@ internal class NetworkStream : Stream
 			{
 				Client.DefaultRequestHeaders.Remove("Range");
 				Client.DefaultRequestHeaders.Add("Range", $"bytes={position}-");
-				currentStream?.Dispose();
-				Response?.Dispose();
+				currentStream.Dispose();
+				Response.Dispose();
 				var request = new HttpRequestMessage(HttpMethod.Get, Location);
 				Response = Client.Send(request, HttpCompletionOption.ResponseHeadersRead);
 				currentStream = Response.Content.ReadAsStream();

@@ -5,7 +5,7 @@ namespace aaxclean_cli;
 
 public class FixedLengthByteString
 {
-	public byte[] Bytes { get; init; }
+	public byte[]? Bytes { get; init; }
 
 	public FixedLengthByteString(string hexString, int byteCount, string optionName)
 	{
@@ -17,7 +17,7 @@ public class FixedLengthByteString
 		Bytes = byteString;
 	}
 
-	private static bool TryParse(string hexString, int expectedLength, out byte[] byteString)
+	private static bool TryParse(string hexString, int expectedLength, out byte[]? byteString)
 	{
 		hexString = hexString.Trim();
 		if (hexString.Length != expectedLength * 2)
