@@ -19,6 +19,7 @@
 	<PublishSingleFile>true</PublishSingleFile>
 	<PublishProtocol>FileSystem</PublishProtocol>
 	<PublishAot>true</PublishAot>
+	<CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
   </PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)'=='Release'">
