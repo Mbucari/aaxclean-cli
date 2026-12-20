@@ -47,7 +47,7 @@ jobs:
   windows:
     strategy:
       matrix:
-        architecture: [x86, x64]
+        architecture: [x86, x64, arm64]
     uses: ./.github/workflows/build-windows.yml
     with:
       aaxclean-version: ${{ inputs.aaxclean-version }}
